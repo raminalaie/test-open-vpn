@@ -1,0 +1,123 @@
+آپدیت سرور
+apt update && apt upgrade -y
+
+نصب ابزار های پیش نیاز
+apt-get -y install build-essential wget make curl gcc wget zlib1g-dev tzdata git libreadline-dev 
+libncurses-dev libssl-dev
+
+دانلود کردن سافت ادر
+wget
+
+مشاهده فایل دانلود شده
+ls
+
+آنزیپ کردن فایل دانلود شده
+tar xzf (download file name)
+
+وارد شدن به پوشه برنامه
+cd vpnserver
+
+ساختن vpnserver
+make
+
+برگشت به پوشه اصلی
+cd ..
+
+انتقال پوشه فایل به مسیر جدید
+mv vpnserver /usr/local 
+
+ورود به پوشه در محل جدید
+cd /usr/local/vpnserver/ 
+
+تنظیمات دسترسی به فایل vpnserver
+chmod 600 * 
+chmod 700 vpnserver vpncmd
+
+فعال کردن سرور
+./vpnserver start 
+
+ورود به پنل مدیریت
+./vpncmd 
+
+ست کردن پسورد
+ServerPasswordSet 
+
+آماده سازی سرویس
+
+sudo cat >> /lib/systemd/system/vpnserver.service << EOF 
+[Unit] 
+Description=SoftEther VPN Server 
+After=network.target 
+[Service] 
+Type=forking 
+ExecStart= 
+ExecStart=/usr/local/vpnserver/vpnserver start 
+ExecStop=/usr/local/vpnserver/vpnserver stop 
+[Install] 
+WantedBy=multi-user.target 
+EOF
+
+تنظیمات مسیریابی
+echo net.ipv4.ip_forward = 1 | ${SUDO} tee -a /etc/sysctl.conf
+
+فعال کردن سرویس
+systemctl enable vpnserver 
+systemctl start vpnserver 
+systemctl status vpnserver
+
+تنظیمات فایروال پنل مدیریت
+ufw allow 443 
+ufw allow 500,4500/udp 
+ufw allow 1701 
+ufw allow 1194 
+ufw allow 5555
+ufw allow 22 #ssh
+
+#========در صورت نصب نبودن فایروال========#
+در صورت نصب نبودن فایروال
+sudo apt-get install ufw -y
+
+باز کردن پورت روی فایروال
+sudo ufw allow 443
+
+
+فعال کردن فایروال
+sudo ufw enable
+
+
+#============ تغییر دی ان اس در سرور ایران ========#
+
+sudo systemctl status resolvconf.service
+
+sudo apt install resolvconf
+
+sudo systemctl status resolvconf.service
+
+اگر مشکل اکتیو بودن داشت
+sudo systemctl start resolvconf.service
+
+sudo systemctl status resolvconf.service
+
+sudo systemctl enable resolvconf.service
+
+sudo resolvconf --enable-updates
+sudo resolvconf -u
+
+sudo nano /etc/resolvconf/resolv.conf.d/head
+
+nameserver 8.8.8.8
+nameserver 1.1.1.1
+
+sudo systemctl restart resolvconf.service
+sudo systemctl restart systemd-resolved.service
+
+
+=========================================================
+
+
+
+https://github.com/SoftEtherVPN/SoftEtherVPN/issues/719
+
+
+
+
